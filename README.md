@@ -25,10 +25,10 @@ validation.
 ## Install
 
 ```bash
-pip install goodput            # core
-pip install "goodput[http2]"   # + HTTP/2
-pip install "goodput[cli]"     # + CLI
-pip install "goodput[all]"     # everything
+pip install goodput-http                 # core
+pip install "goodput-http[http2]"       # + HTTP/2
+pip install "goodput-http[cli]"         # + CLI
+pip install "goodput-http[all]"         # everything
 ```
 
 Requires Python ≥ 3.10. Core dependencies are minimal: `httpx`, `anyio`,

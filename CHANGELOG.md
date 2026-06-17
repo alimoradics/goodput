@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed the published distribution from `goodput` to `goodput-http` while
+  keeping the import package as `goodput`.
+- Corrected project metadata URLs to point at
+  `https://github.com/alimoradics/goodput`.
+
 ## [0.1.0] - 2026-06-17
 
 ### Added
@@ -31,5 +38,5 @@ All notable changes to this project are documented here. The format is based on
 - Deterministic simulation transport and controller simulations.
 - 120+ unit, property, integration, and simulation tests.
 
-[Unreleased]: https://github.com/goodput/goodput/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/goodput/goodput/releases/tag/v0.1.0
+[Unreleased]: https://github.com/alimoradics/goodput/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/alimoradics/goodput/releases/tag/v0.1.0
