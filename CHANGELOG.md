@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format is based on
   keeping the import package as `goodput`.
 - Corrected project metadata URLs to point at
   `https://github.com/alimoradics/goodput`.
+- Documented the live PyPI package page and clarified the install-vs-import
+  naming in the README and project metadata.
 
 ## [0.1.0] - 2026-06-17
 

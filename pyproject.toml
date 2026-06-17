@@ -75,6 +75,7 @@ Homepage = "https://github.com/alimoradics/goodput"
 Documentation = "https://github.com/alimoradics/goodput#readme"
 Source = "https://github.com/alimoradics/goodput"
 Issues = "https://github.com/alimoradics/goodput/issues"
+PyPI = "https://pypi.org/project/goodput-http/"
 
 [project.scripts]
 goodput = "goodput.cli:main"
