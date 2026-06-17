@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Actions trusted-publishing workflow for releasing `goodput-http` to
+  PyPI from GitHub Releases.
+
 ### Changed
 
 - Renamed the published distribution from `goodput` to `goodput-http` while
