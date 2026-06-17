@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "goodput-http"
-version = "0.1.0"
+version = "0.1.1"
 description = "An adaptive HTTP execution engine that maximizes sustainable successful logical-request goodput."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -81,6 +81,7 @@ PyPI = "https://pypi.org/project/goodput-http/"
 goodput = "goodput.cli:main"
 
 [project.entry-points."goodput.controllers"]
+goodput = "goodput.control.goodput:GoodputController"
 aimd = "goodput.control.aimd:AIMDController"
 gradient = "goodput.control.gradient:GradientController"
 

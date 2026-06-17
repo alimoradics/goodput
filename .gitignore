@@ -27,3 +27,7 @@ Thumbs.db
 *.jsonl
 checkpoints/
 reports/
+
+# Manual integration tests (real endpoints, never commit)
+tests/manual/
+

@@ -36,8 +36,8 @@ from .circuit import CircuitRegistry
 from .classify import Classifiers
 from .clock import Clock, MonotonicClock
 from .config import EngineConfig, Mode
-from .control.aimd import AIMDController
 from .control.base import Controller, Sample
+from .control.goodput import GoodputController
 from .events import Event, EventBus, EventType
 from .exceptions import AuthorizationError
 from .models import (
@@ -105,7 +105,7 @@ class Engine:
         self.classifiers = classifiers or Classifiers.default()
         self.routes = routes or RoutePool.single_direct()
         self.selector = selector or GoodputAwareSelector()
-        self.controller = controller or AIMDController()
+        self.controller = controller or GoodputController()
         self.redactor = redactor or Redactor()
         self.checkpoint = checkpoint
         self._resumed_ids: set[str] = set()

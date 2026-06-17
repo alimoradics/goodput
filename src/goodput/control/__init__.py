@@ -4,6 +4,14 @@ from __future__ import annotations
 
 from .aimd import AIMDController
 from .base import Controller, Decision, Sample
+from .goodput import GoodputController
 from .gradient import GradientController
 
-__all__ = ["AIMDController", "Controller", "Decision", "GradientController", "Sample"]
+__all__ = [
+    "AIMDController",
+    "Controller",
+    "Decision",
+    "GoodputController",
+    "GradientController",
+    "Sample",
+]

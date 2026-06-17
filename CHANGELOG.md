@@ -10,15 +10,29 @@ All notable changes to this project are documented here. The format is based on
 
 - GitHub Actions trusted-publishing workflow for releasing `goodput-http` to
   PyPI from GitHub Releases.
+- `GoodputController`, a goodput-seeking hill-climbing controller that is now the
+  **default** adaptive controller. It maximizes the measured successful-goodput
+  signal directly and only backs off on genuine server throttling (HTTP 429),
+  remembering the throttling concurrency as a ceiling (TCP `ssthresh`-style) so
+  it settles at the sustainable maximum instead of oscillating. Exposed as the
+  `goodput` controller plugin entry point.
 
 ### Changed
 
+- The engine's default controller is now `GoodputController` instead of
+  `AIMDController`. With no configuration at all, the engine raises concurrency
+  to the highest level the target sustains, so zero-config runs maximize
+  throughput; AIMD/Gradient remain available as opt-in alternatives. This fixes
+  pathological backoff on variable-latency third-party APIs, where the previous
+  default mistook normal latency variance (and benign 404s) for congestion and
+  collapsed concurrency.
 - Renamed the published distribution from `goodput` to `goodput-http` while
   keeping the import package as `goodput`.
 - Corrected project metadata URLs to point at
   `https://github.com/alimoradics/goodput`.
 - Documented the live PyPI package page and clarified the install-vs-import
   naming in the README and project metadata.
+
 
 ## [0.1.0] - 2026-06-17
 
@@ -45,5 +59,6 @@ All notable changes to this project are documented here. The format is based on
 - Deterministic simulation transport and controller simulations.
 - 120+ unit, property, integration, and simulation tests.
 
-[Unreleased]: https://github.com/alimoradics/goodput/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/alimoradics/goodput/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/alimoradics/goodput/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/alimoradics/goodput/releases/tag/v0.1.0

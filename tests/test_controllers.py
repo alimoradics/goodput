@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from goodput.control.aimd import AIMDController
 from goodput.control.base import Sample
+from goodput.control.goodput import GoodputController
 from goodput.control.gradient import GradientController
 from goodput.control_mode import bounded_adaptive, fixed
 
@@ -108,3 +109,78 @@ def test_decision_is_auditable():
     assert "previous" in d and "new" in d
     assert d["expected_effect"]
     assert d["mode"] == "BOUNDED_ADAPTIVE"
+
+
+# -- GoodputController (the default) ------------------------------------------
+
+
+def goodput_sample(t: float, goodput: float, *, throttle: float = 0.0,
+                   error: float = 0.0) -> Sample:
+    return Sample(timestamp=t, goodput=goodput, throttle_ratio=throttle,
+                  error_ratio=error)
+
+
+def test_goodput_climbs_while_goodput_rising():
+    """The default controller raises concurrency while goodput keeps improving."""
+    ctrl = GoodputController()
+    knob = bounded_adaptive(minimum=1.0, maximum=200.0, initial=10.0, name="c")
+    knob, _ = ctrl.decide(knob, goodput_sample(1.0, 50.0))  # bootstrap probe up
+    start = knob.current()
+    # Goodput keeps rising → concurrency keeps climbing.
+    for i, gp in enumerate([80.0, 120.0, 160.0], start=2):
+        knob, decision = ctrl.decide(knob, goodput_sample(float(i), gp))
+        assert decision.accepted
+    assert knob.current() > start
+
+
+def test_goodput_backs_off_on_throttle():
+    """A genuine throttle signal (429) triggers multiplicative backoff."""
+    ctrl = GoodputController()
+    knob = bounded_adaptive(minimum=1.0, maximum=200.0, initial=40.0, name="c")
+    new, decision = ctrl.decide(knob, goodput_sample(1.0, 30.0, throttle=0.2))
+    assert new.current() < 40.0
+    assert "throttle" in decision.reason
+
+
+def test_goodput_ignores_application_errors():
+    """404-style errors (high error_ratio, no throttle) must NOT cause backoff.
+
+    Random-ID benchmarks produce many 404s; the optimizer must keep maximizing
+    successful goodput rather than strangling concurrency on non-overload errors.
+    """
+    ctrl = GoodputController()
+    knob = bounded_adaptive(minimum=1.0, maximum=200.0, initial=10.0, name="c")
+    knob, _ = ctrl.decide(knob, goodput_sample(1.0, 50.0, error=0.6))
+    before = knob.current()
+    # Goodput still rising despite high (404) error ratio → keep climbing.
+    new, decision = ctrl.decide(knob, goodput_sample(2.0, 90.0, error=0.6))
+    assert new.current() > before
+    assert "throttle" not in decision.reason
+
+
+def test_goodput_reverses_when_goodput_drops():
+    """If a concurrency increase reduces goodput, the controller reverses."""
+    ctrl = GoodputController()
+    knob = bounded_adaptive(minimum=1.0, maximum=200.0, initial=50.0, name="c")
+    knob, _ = ctrl.decide(knob, goodput_sample(1.0, 100.0))  # bootstrap up
+    peak = knob.current()
+    # Goodput now falls → controller should step back below the probed peak.
+    knob, _ = ctrl.decide(knob, goodput_sample(2.0, 60.0))
+    knob, _ = ctrl.decide(knob, goodput_sample(3.0, 55.0))
+    assert knob.current() < peak
+
+
+def test_goodput_respects_authority_and_bounds():
+    ctrl = GoodputController(growth=10.0)
+    fixed_knob = fixed(10.0, name="c")
+    new, decision = ctrl.decide(fixed_knob, goodput_sample(1.0, 50.0))
+    assert not decision.accepted
+    assert new.current() == 10.0
+    # Bounds are never exceeded even with an aggressive growth factor.
+    bounded = bounded_adaptive(minimum=1.0, maximum=20.0, initial=18.0, name="c")
+    bounded, _ = ctrl.decide(bounded, goodput_sample(1.0, 50.0))
+    bounded, _ = ctrl.decide(bounded, goodput_sample(2.0, 99.0))
+    assert bounded.current() <= 20.0
+
+
+
