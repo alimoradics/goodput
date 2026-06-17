@@ -1,0 +1,128 @@
+[build-system]
+requires = ["hatchling>=1.20"]
+build-backend = "hatchling.build"
+
+[project]
+name = "goodput"
+version = "0.1.0"
+description = "An adaptive HTTP execution engine that maximizes sustainable successful logical-request goodput."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "goodput contributors" }]
+keywords = [
+    "http",
+    "load-testing",
+    "throughput",
+    "goodput",
+    "adaptive-concurrency",
+    "rate-limiting",
+    "async",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Testing :: Traffic Generation",
+    "Typing :: Typed",
+]
+dependencies = [
+    "httpx>=0.27",
+    "anyio>=4.0",
+    "pydantic>=2.5",
+    "pydantic-settings>=2.0",
+]
+
+[project.optional-dependencies]
+http2 = ["httpx[http2]>=0.27"]
+socks = ["httpx[socks]>=0.27"]
+cli = ["typer>=0.12", "rich>=13.0"]
+redis = ["redis>=5.0"]
+otel = ["opentelemetry-api>=1.20", "opentelemetry-sdk>=1.20"]
+prometheus = ["prometheus-client>=0.19"]
+parquet = ["pyarrow>=14.0"]
+structlog = ["structlog>=24.1"]
+dev = [
+    "pytest>=8.0",
+    "anyio>=4.0",
+    "trio>=0.25",
+    "respx>=0.21",
+    "hypothesis>=6.100",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+all = [
+    "goodput[http2,socks,cli,redis,otel,prometheus,parquet,structlog]",
+]
+
+[project.urls]
+Homepage = "https://github.com/goodput/goodput"
+Documentation = "https://github.com/goodput/goodput#readme"
+Source = "https://github.com/goodput/goodput"
+Issues = "https://github.com/goodput/goodput/issues"
+
+[project.scripts]
+goodput = "goodput.cli:main"
+
+[project.entry-points."goodput.controllers"]
+aimd = "goodput.control.aimd:AIMDController"
+gradient = "goodput.control.gradient:GradientController"
+
+[project.entry-points."goodput.sinks"]
+memory = "goodput.sinks.memory:MemorySink"
+jsonl = "goodput.sinks.jsonl:JSONLSink"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/goodput"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q -p anyio"
+# anyio provides the pytest plugin; restrict to asyncio backend by default for speed.
+markers = [
+    "slow: marks tests as slow",
+    "anyio: anyio async test",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    "B008",
+    "E501",    # line length is enforced by formatter, not lint failures
+    "RUF001",  # ambiguous unicode in strings (we use en-dashes intentionally)
+    "RUF002",  # ambiguous unicode in docstrings
+    "RUF003",  # ambiguous unicode in comments
+    "RUF022",  # __all__ is intentionally grouped by category, not sorted
+    "SIM105",  # try/except/pass is clear enough for best-effort cleanup
+    "SIM115",  # explicit open()/close() lifecycle is intentional in sinks/checkpoint
+    "SIM103",  # sequential guard clauses are intentionally explicit
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["RUF059"]  # unpacked vars in tests are documentation
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+# tomllib only exists on 3.11+; tomli is the 3.10 fallback (optional).
+module = ["tomllib", "tomli"]
+ignore_missing_imports = true
